@@ -1,0 +1,37 @@
+{
+    "name": "Jason",
+    "godmode": false,
+    "armor": null,
+    "inventory": [
+        {
+            "name": "Sword",
+            "count": 1,
+            "durability": 0.5
+        },
+        {
+            "name": "Bow",
+            "durability": 0.75,
+            "count": 1
+        },
+        {
+            "count": 64,
+            "name": "Arrow",
+            "durability": null
+        },
+        {
+            "count": 64,
+            "durability": null,
+            "name": "Arrow"
+        },
+        {
+            "durability": null,
+            "name": "Arrow",
+            "count": 64
+        },
+        {
+            "durability": null,
+            "count": 64,
+            "name": "Arrow"
+        }
+    ]
+}

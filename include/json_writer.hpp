@@ -51,7 +51,7 @@ namespace json {
     inline void write(Writer& writer, const T& t) {
         using namespace std::meta;
 
-        if constexpr (std::is_same_v<T, std::nullptr_t> || std::is_same_v<T, std::nullopt_t>) {
+        if constexpr (std::is_same_v<T, std::nullptr_t> || std::is_same_v<T, std::nullopt_t> || std::is_same_v<T, std::monostate>) {
             writer.write_null();
         } else if constexpr (std::is_same_v<T, bool>) {
             writer.write_bool(t);
@@ -109,7 +109,7 @@ namespace json {
         writer.begin_object();
 
         for (const auto& [k, v] : arr) {
-            write_kv(k, v);
+            writer.write_kv(k, v);
         }
 
         writer.end_object();

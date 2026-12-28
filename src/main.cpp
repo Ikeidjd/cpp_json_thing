@@ -154,33 +154,69 @@ namespace json {
     }
 }
 
+struct Json;
+
+using JsonRecursive = std::variant<std::monostate, bool, double, std::string, std::vector<Json>, std::map<std::string, Json>>;
+
+struct Json : JsonRecursive {
+    Json() : JsonRecursive() {}
+    Json(int i) : JsonRecursive(static_cast<double>(i)) {}
+
+    template<typename T>
+    Json(const T& t) : JsonRecursive(t) {}
+
+    using JsonRecursive::operator=;
+};
+
+namespace json {
+    void write(Writer& writer, const Json& json) {
+        write(writer, static_cast<JsonRecursive>(json));
+    }
+}
+
 int main(int argc, char** argv) {
     (void) argc;
     (void) argv;
 
-    json::Writer writer;
-    std::variant<A, B, bool, std::string> v;
+    JsonRecursive player = std::map<std::string, Json> {
+        { "name", "Jason" },
+        { "godmode", false },
+        { "armor", {} },
+        { "inventory", std::vector<Json> {
+            std::map<std::string, Json> {
+                { "name", "Sword" },
+                { "count", 1 },
+                { "durability", 0.5 },
+            },
+            std::map<std::string, Json> {
+                { "name", "Bow" },
+                { "durability", 0.75 },
+                { "count", 1 },
+            },
+            std::map<std::string, Json> {
+                { "count", 64 },
+                { "name", "Arrow" },
+                { "durability", {} },
+            },
+            std::map<std::string, Json> {
+                { "count", 64 },
+                { "durability", {} },
+                { "name", "Arrow" },
+            },
+            std::map<std::string, Json> {
+                { "durability", {} },
+                { "name", "Arrow" },
+                { "count", 64 },
+            },
+            std::map<std::string, Json> {
+                { "durability", {} },
+                { "count", 64 },
+                { "name", "Arrow" },
+            },
+        } },
+    };
 
-    writer.begin_array();
-
-    v = A::AA;
-    write(writer, v);
-    v = (A) 10;
-    write(writer, v);
-    v = B::BA;
-    write(writer, v);
-    v = (B) 20;
-    write(writer, v);
-    v = false;
-    write(writer, v);
-    v = true;
-    write(writer, v);
-    v = "";
-    write(writer, v);
-    v = "Hello, world!";
-    write(writer, v);
-
-    writer.end_array();
+    json::write(player);
 
     return 0;
 }

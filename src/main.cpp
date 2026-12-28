@@ -111,34 +111,13 @@ enum class B {
 
 struct Thing {
     std::vector<A> a;
+    std::vector<B> b;
     std::vector<const char*> x;
     std::vector<std::vector<int>> i;
 };
 
 // Custom behavior is supported
 namespace json {
-    void write(Writer& writer, B b) {
-        switch (b) {
-            case B::BA: {
-                write(writer, nullptr);
-            } break;
-            case B::BB: {
-                write(writer, false);
-            } break;
-            case B::BC: {
-                write(writer, true);
-            } break;
-            case B::BD: {
-                write(writer, 0.5);
-            } break;
-        }
-    }
-
-    void write(Writer& writer, A a) {
-        B b = static_cast<B>(a);
-        write(writer, b);
-    }
-
     void write(Writer& writer, const Thing& thing) {
         writer.begin_array();
 
@@ -150,7 +129,13 @@ namespace json {
             if (i < thing.a.size()) {
                 writer.write_kv("a", thing.a[i]);
             } else {
-                writer.write_kv("a", nullptr);
+                writer.write_kv("a", "");
+            }
+
+            if (i < thing.b.size()) {
+                writer.write_kv("b", thing.b[i]);
+            } else {
+                writer.write_kv("b", nullptr);
             }
 
             if (i < thing.x.size()) {
@@ -160,7 +145,7 @@ namespace json {
             }
 
             auto opt = i < thing.i.size() ? std::optional(thing.i[i]) : std::nullopt;
-            write(writer, opt);
+            writer.write_kv("i", opt);
 
             writer.end_object();
         }
@@ -173,6 +158,7 @@ int main(int argc, char** argv) {
     if (argc == 1) {
         Thing t = {
             { AA, AB, AC, AD },
+            { B::BA, B::BB, B::BC, B::BD },
             { "YO", "YA", "OY", "AY", "YY" },
             { {}, { 10 }, { 20, 30 }, { 40, 50, 60 }, { 70, 80, 90, 100 } },
         };

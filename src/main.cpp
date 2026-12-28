@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
     (void) argc;
     (void) argv;
 
-    JsonRecursive player = std::map<std::string, Json> {
+    Json player = std::map<std::string, Json> {
         { "name", "Jason" },
         { "godmode", false },
         { "armor", {} },

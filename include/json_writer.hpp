@@ -4,6 +4,8 @@
 #include <string_view>
 #include <vector>
 #include <map>
+#include <variant>
+#include <type_traits>
 #include <meta>
 
 namespace json {
@@ -20,11 +22,10 @@ namespace json {
         void process_comma();
 
     public:
-        Writer() = delete;
         Writer(const Writer&) = delete;
         Writer(Writer&&) = delete;
 
-        Writer(std::ostream& out);
+        Writer(std::ostream& out = std::cout);
 
         void write_null();
         void write_bool(bool b);
@@ -68,7 +69,7 @@ namespace json {
                 }
             }
 
-            write(writer, "<unnamed>");
+            write(writer, static_cast<std::underlying_type_t<T>>(t));
         } else if constexpr (is_class_type(^^T)) {
             writer.begin_object();
 
@@ -112,6 +113,18 @@ namespace json {
         }
 
         writer.end_object();
+    }
+
+    template<typename... Args>
+    inline void write(Writer& writer, const std::variant<Args...>& v) {
+        static constexpr auto args = std::define_static_array(std::meta::template_arguments_of(^^std::variant<Args...>));
+
+        template for (constexpr auto arg : args) {
+            if (std::holds_alternative<typename [:arg:]>(v)) {
+                write(writer, std::get<typename [:arg:]>(v));
+                return;
+            }
+        }
     }
 
     template<typename T>

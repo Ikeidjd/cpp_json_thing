@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 #include <optional>
-#include <expected>
+#include <variant>
 
 #include "json.hpp"
 
@@ -155,26 +155,32 @@ namespace json {
 }
 
 int main(int argc, char** argv) {
-    if (argc == 1) {
-        Thing t = {
-            { AA, AB, AC, AD },
-            { B::BA, B::BB, B::BC, B::BD },
-            { "YO", "YA", "OY", "AY", "YY" },
-            { {}, { 10 }, { 20, 30 }, { 40, 50, 60 }, { 70, 80, 90, 100 } },
-        };
+    (void) argc;
+    (void) argv;
 
-        json::write(std::cout, t);
-    } else if (argc == 2) {
-        json::Parser parser(read_entire_file(argv[1]));
-        auto opt = parser.parse<Player>();
+    json::Writer writer;
+    std::variant<A, B, bool, std::string> v;
 
-        json::write(opt);
+    writer.begin_array();
 
-        std::cout << "\n";
-    } else {
-        std::cerr << "Usage: json <filepath>\n";
-        return -1;
-    }
+    v = A::AA;
+    write(writer, v);
+    v = (A) 10;
+    write(writer, v);
+    v = B::BA;
+    write(writer, v);
+    v = (B) 20;
+    write(writer, v);
+    v = false;
+    write(writer, v);
+    v = true;
+    write(writer, v);
+    v = "";
+    write(writer, v);
+    v = "Hello, world!";
+    write(writer, v);
+
+    writer.end_array();
 
     return 0;
 }

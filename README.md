@@ -154,7 +154,7 @@ class Image {
     std::vector<uint8_t> data;
 
 public:
-    Image(const std::string& file_path) : file_path(file_path), data({ 255, 255, 255 }) {}
+    Image(const std::string& file_path) : file_path(file_path), data { 255, 255, 255 } {}
 
     void write(json::Writer& writer) const {
         writer.begin_object();

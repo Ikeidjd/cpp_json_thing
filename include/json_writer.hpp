@@ -12,16 +12,6 @@ namespace json {
     template<typename T>
     void write(Writer& writer, const T& t);
 
-    template<typename T>
-    concept is_writable = requires(T t, Writer writer) {
-        { json::write(writer, t) } -> std::same_as<void>;
-    };
-
-    template<typename T>
-    concept is_printable = requires(T t) {
-        { std::cout << t } -> std::same_as<std::ostream&>;
-    };
-
     class Writer {
     private:
         std::ostream& out;
@@ -89,7 +79,7 @@ namespace json {
 
             writer.end_object();
         } else {
-            consteval { throw std::meta::exception("Cannot convert type to json.", ^^T); }
+            consteval { throw std::meta::exception("cannot convert type to json.", ^^T); }
         }
     }
 

@@ -1,14 +1,20 @@
 #pragma once
 
 #include <iostream>
+#include <string_view>
+#include <vector>
+#include <map>
 #include <meta>
 
 namespace json {
     class Writer;
 
     template<typename T>
+    void write(Writer& writer, const T& t);
+
+    template<typename T>
     concept is_writable = requires(T t, Writer writer) {
-        { t.write_json(writer) } -> std::same_as<void>;
+        { json::write(writer, t) } -> std::same_as<void>;
     };
 
     template<typename T>
@@ -21,40 +27,7 @@ namespace json {
         std::ostream& out;
         bool comma;
 
-        template<typename T>
-        inline void _write(const T& t) {
-            if constexpr (std::is_convertible<T, std::string_view>()) {
-                _write(std::string_view(t));
-            } else if constexpr (is_writable<T>) {
-                t.write_json(*this);
-            } else if constexpr (is_printable<T>) {
-                out << t;
-            } else {
-                consteval { throw std::meta::exception("Can't write type as json.", ^^T, std::source_location::current()); }
-            }
-        }
-
-        template<typename T>
-        inline void _write(const std::optional<T>& opt) {
-            if (opt) {
-                _write(*opt);
-            } else {
-                out << "null";
-            }
-        }
-
-        template<typename T, typename A>
-        inline void _write(const std::vector<T, A>& arr) {
-            out << "[ ";
-            comma = false;
-
-            for (const auto& t : arr) {
-                write(t);
-            }
-
-            out << " ]";
-            comma = true;
-        }
+        void process_comma();
 
     public:
         Writer() = delete;
@@ -63,36 +36,102 @@ namespace json {
 
         Writer(std::ostream& out);
 
+        void write_null();
+        void write_bool(bool b);
+        void write_number(double number);
+        void write_string(std::string_view s);
+
+        void begin_array();
+        void end_array();
+
         void begin_object();
         void end_object();
 
-        template<typename T>
-        inline void write(const T& t) {
-            if (comma) {
-                out << ", ";
-            } else {
-                comma = true;
-            }
-
-            _write(t);
-        }
-
         template<typename V>
-        inline void write_kv(const std::string& k, const V& v) {
-            write(k);
+        inline void write_kv(std::string_view k, const V& v) {
+            write_string(k);
             out << ": ";
             comma = false;
-            write(v);
+            write(*this, v);
         }
     };
 
-    template<>
-    inline void Writer::_write(const bool& b) {
-        out << (b ? "true" : "false");
+    template<typename T>
+    inline void write(Writer& writer, const T& t) {
+        using namespace std::meta;
+
+        if constexpr (std::is_same_v<T, std::nullptr_t> || std::is_same_v<T, std::nullopt_t>) {
+            writer.write_null();
+        } else if constexpr (std::is_same_v<T, bool>) {
+            writer.write_bool(t);
+        } else if constexpr (std::is_integral_v<T> || std::is_floating_point_v<T>) {
+            writer.write_number(static_cast<double>(t));
+        } else if constexpr (std::is_convertible_v<T, std::string_view>) {
+            writer.write_string(std::string_view(t));
+        } else if constexpr (is_enum_type(^^T)) {
+            static constexpr auto enumerators = std::define_static_array(enumerators_of(^^T));
+
+            template for (constexpr auto enumerator : enumerators) {
+                if (extract<T>(enumerator) == t) {
+                    writer.write_string(identifier_of(enumerator));
+                    return;
+                }
+            }
+
+            write(writer, "<unnamed>");
+        } else if constexpr (is_class_type(^^T)) {
+            writer.begin_object();
+
+            static constexpr auto members = std::define_static_array(nonstatic_data_members_of(^^T, access_context::current()));
+            template for (constexpr auto field : members) {
+                writer.write_kv(identifier_of(field), t.[:field:]);
+            }
+
+            writer.end_object();
+        } else {
+            consteval { throw std::meta::exception("Cannot convert type to json.", ^^T); }
+        }
     }
 
-    template<>
-    inline void Writer::_write(const std::string_view& s) {
-        out << '"' << s << '"';
+    template<typename T>
+    inline void write(Writer& writer, const std::optional<T>& opt) {
+        if (opt) {
+            write(writer, *opt);
+        } else {
+            writer.write_null();
+        }
+    }
+
+    template<typename T, typename A>
+    inline void write(Writer& writer, const std::vector<T, A>& arr) {
+        writer.begin_array();
+
+        for (const auto& t : arr) {
+            write(writer, t);
+        }
+
+        writer.end_array();
+    }
+
+    template<typename K, typename V, typename C, typename A>
+    inline void write(Writer& writer, const std::map<K, V, C, A>& arr) {
+        writer.begin_object();
+
+        for (const auto& [k, v] : arr) {
+            write_kv(k, v);
+        }
+
+        writer.end_object();
+    }
+
+    template<typename T>
+    inline void write(std::ostream& out, const T& t) {
+        Writer writer(out);
+        write(writer, t);
+    }
+
+    template<typename T>
+    inline void write(const T& t) {
+        write(std::cout, t);
     }
 }

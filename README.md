@@ -1,20 +1,15 @@
 # CPP JSON
-Warning: not a robust or well-maintained library. Do not use for anything serious. I just made it for fun.
-
-Include json.hpp to use.
-
+Warning: not a robust or well-maintained library. Do not use for anything serious. I just made it for fun.<br>
+Include json.hpp to use.<br>
 TODO: finish the parser (make it use reflection) and write documentation about it.
 
 ## json::Writer
-A json::Writer accepts a std::ostream& and uses it to write its output, which allows writing to the console, to a file, to a string stream, etc.
-
+A json::Writer accepts a std::ostream& and uses it to write its output, which allows writing to the console, to a file, to a string stream, etc.<br>
 It offers some JSON related utility methods.
 
 ## json::write
-A function that serializes most data types using a json::Writer&. In some cases, it uses C++26 reflection to figure out what to write.
-
-It has an overload that takes a std::ostream& instead of a json::Writer& and an overload that doesn't take either, defaulting to std::cout.
-
+A function that serializes most data types using a json::Writer&. In some cases, it uses C++26 reflection to figure out what to write.<br>
+It has an overload that takes a std::ostream& instead of a json::Writer& and an overload that doesn't take either, defaulting to std::cout.<br>
 You can define your own overloads for custom behavior.
 
 ### null
@@ -40,8 +35,7 @@ json::write(-10.2); // -10.2
 ```
 
 ### string
-String types serialize into a string.
-
+String types serialize into a string.<br>
 TODO: handle escape sequences.
 ```
 json::write("Hello"); // "Hello"
@@ -50,8 +44,7 @@ json::write(std::string_view("Hello, world!")); // "Hello, world!"
 ```
 
 ### array
-std::vector serializes into an array.
-
+std::vector serializes into an array.<br>
 TODO: support std::array.
 ```
 json::write(std::vector<std::string> {}); // []
@@ -59,8 +52,7 @@ json::write(std::vector<int> { 0, 1, 2, 3 }); // [0, 1, 2, 3]
 ```
 
 ### object
-std::map serializes into an object. The key must be a string type.
-
+std::map serializes into an object. The key must be a string type.<br>
 TODO: support std::unordered_map.
 ```
 json::write(std::map<std::string, int> {}); // {}
@@ -85,10 +77,8 @@ json::write((Scoped) 10); // 10
 ```
 
 ### class
-Class types, both struct and class, serialize into an object that has all their public fields.
-
-To serialize private fields, a custom implementation of json::write is required.
-
+Class types, both struct and class, serialize into an object that has all their public fields.<br>
+To serialize private fields, a custom implementation of json::write is required.<br>
 TODO: maybe write private fields automatically too? Can reflection do that? I haven't checked.
 ```
 struct Person {
